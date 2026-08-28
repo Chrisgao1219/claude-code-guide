@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code 安装整合指南（Windows 11）</title>
+<meta name="description" content="整合 codetaste.com/setup 与 cc.obuudo.com 的 Claude Code 安装说明，Windows 11 小白保姆级教程。">
+<script src="https://cdn.bootcdn.net/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdn.bootcdn.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+  :root {
+    --accent: #b45309;
+    --accent-strong: #92400e;
+    --accent-soft: #fdf4e7;
+    --bg: #f6f5f3;
+    --card: #ffffff;
+    --text: #1c1917;
+    --text-dim: #78716c;
+    --border: #e7e5e4;
+    --border-strong: #d6d3d1;
+    --code-bg: #1c1917;
+    --code-text: #e7e5e4;
+    --shadow: 0 1px 2px rgba(28,25,23,.05);
+    --radius: 12px;
+  }
+  [data-theme="dark"] {
+    --accent: #e0954d;
+    --accent-strong: #f0b078;
+    --accent-soft: #2b2117;
+    --bg: #131210;
+    --card: #1b1a18;
+    --text: #e7e5e4;
+    --text-dim: #a8a29e;
+    --border: #2c2a27;
+    --border-strong: #3d3a36;
+    --code-bg: #0f0e0d;
+    --code-text: #e7e5e4;
+    --shadow: 0 1px 2px rgba(0,0,0,.4);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    font-size: 16px;
+    letter-spacing: .01em;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* ===== 顶部栏 ===== */
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: color-mix(in srgb, var(--card) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 980px; margin: 0 auto; padding: 14px 24px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15.5px; letter-spacing: -.01em; white-space: nowrap; }
+  .logo .logo-mark { width: 22px; height: 22px; flex-shrink: 0; }
+  .logo .badge {
+    font-size: 10.5px; font-weight: 600; letter-spacing: .08em;
+    color: var(--accent); background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    padding: 2px 9px; border-radius: 999px;
+  }
+  .spacer { flex: 1; }
+  .icon-btn {
+    display: flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text-dim);
+    border-radius: 9px; cursor: pointer; transition: color .2s, border-color .2s;
+  }
+  .icon-btn:hover { color: var(--text); border-color: var(--border-strong); }
+  [data-theme="light"] .icon-sun { display: none; }
+  [data-theme="dark"] .icon-moon { display: none; }
+  /* ===== 布局 ===== */
+  .layout {
+    max-width: 880px; margin: 0 auto; padding: 40px 24px 32px;
+  }
+  /* ===== 正文 ===== */
+  .content {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 48px 56px;
+    box-shadow: var(--shadow);
+  }
+  .content h1 {
+    font-size: 30px; font-weight: 700; letter-spacing: -.02em;
+    line-height: 1.25; margin: 0 0 8px; color: var(--text);
+  }
+  .content h1 + p { color: var(--text-dim); font-size: 15px; margin: 0 0 8px; }
+  .content h2 {
+    font-size: 21px; font-weight: 700; letter-spacing: -.01em;
+    margin: 46px 0 14px; padding: 4px 0 4px 16px;
+    border-left: 3px solid var(--accent);
+    line-height: 1.4;
+  }
+  .content h2:first-of-type { margin-top: 36px; }
+  .content h3 { font-size: 16.5px; font-weight: 650; margin: 28px 0 10px; color: var(--text); }
+  .content p { margin: 12px 0; }
+  .content ul, .content ol { padding-left: 24px; }
+  .content li { margin: 5px 0; }
+  .content strong { font-weight: 650; }
+  .content code {
+    background: var(--accent-soft); color: var(--accent-strong);
+    padding: 2px 6px; border-radius: 5px; font-size: 13.5px;
+    font-family: "JetBrains Mono", "SF Mono", Consolas, Menlo, monospace;
+  }
+  /* 代码块 */
+  pre {
+    position: relative; margin: 16px 0;
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+  }
+  pre code {
+    display: block; padding: 16px 18px; background: transparent; color: var(--code-text);
+    font-size: 13.5px; line-height: 1.65; overflow-x: auto;
+    font-family: "JetBrains Mono", "SF Mono", Consolas, Menlo, monospace;
+  }
+  pre .lang-tag {
+    position: absolute; top: 10px; right: 42px; font-size: 10.5px;
+    color: #8b8b93; letter-spacing: .08em; text-transform: uppercase;
+  }
+  .copy-btn {
+    position: absolute; top: 8px; right: 8px; z-index: 2;
+    background: #2a2a30; color: #b8b8bf; border: 1px solid #3a3a42;
+    border-radius: 6px; padding: 3px 9px; font-size: 11.5px; cursor: pointer; opacity: 0; transition: opacity .2s;
+  }
+  pre:hover .copy-btn { opacity: 1; }
+  .copy-btn:hover { color: #fff; border-color: #8b8b93; }
+  /* 表格 */
+  .content table {
+    width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px;
+    display: block; overflow-x: auto;
+  }
+  .content th, .content td { border: 1px solid var(--border); padding: 10px 14px; text-align: left; }
+  .content th { background: var(--accent-soft); color: var(--text); font-weight: 600; font-size: 13px; }
+  .content tbody tr:nth-child(even) { background: var(--bg); }
+  /* 引用块（提示） */
+  .content blockquote {
+    margin: 18px 0; padding: 14px 18px;
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    font-size: 14.5px; line-height: 1.7;
+  }
+  .content blockquote p { margin: 6px 0; }
+  /* ===== 软件下载卡片 ===== */
+  .sw-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+    margin: 20px 0;
+  }
+  .sw-card {
+    position: relative;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 18px 16px;
+    transition: border-color .18s ease, box-shadow .18s ease;
+  }
+  .sw-card:hover {
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    box-shadow: var(--shadow);
+  }
+  .sw-head { display: flex; align-items: center; gap: 13px; padding-right: 36px; }
+  .sw-icon {
+    width: 44px; height: 44px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 10px;
+    background: var(--c, var(--accent));
+    color: #fff;
+  }
+  .sw-icon svg { width: 24px; height: 24px; display: block; }
+  .sw-name strong { display: block; font-size: 15.5px; font-weight: 650; line-height: 1.3; }
+  .sw-ver { font-size: 12.5px; color: var(--text-dim); }
+  .sw-dl { margin: 12px 0 4px; font-size: 13px; color: var(--text-dim); }
+  .sw-dl a { color: var(--accent); text-decoration: none; font-weight: 600; word-break: break-all; }
+  .sw-dl a:hover { text-decoration: underline; }
+  .sw-tip { margin: 0; font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+  .sw-step {
+    position: absolute; top: 14px; right: 14px;
+    font-size: 11.5px; font-weight: 700; letter-spacing: .05em;
+    color: var(--text-dim);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px 10px;
+  }
+  /* ===== 图片画廊 ===== */
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .gallery figure {
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--card);
+    transition: border-color .18s ease;
+  }
+  .gallery figure:hover { border-color: var(--border-strong); }
+  .gallery img { width: 100%; height: auto; display: block; }
+  .gallery figcaption {
+    padding: 9px 12px;
+    font-size: 12.5px; color: var(--text-dim);
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+  }
+  /* 分隔线 */
+  hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+  /* 页脚 */
+  .footer { max-width: 880px; margin: 0 auto; padding: 20px 24px 56px; color: var(--text-dim); font-size: 13px; text-align: center; }
+  .footer a { color: var(--text-dim); }
+  /* 降级提示 */
+  .fallback { padding: 20px; }
+  /* ===== 打印 ===== */
+  @media print {
+    .topbar, .copy-btn { display: none !important; }
+    .layout { display: block; padding: 0; }
+    .content { border: none; box-shadow: none; padding: 0; }
+    pre { white-space: pre-wrap; }
+    body { font-size: 12px; }
+  }
+  /* ===== 移动端 ===== */
+  @media (max-width: 900px) {
+    .layout { padding: 24px 16px; }
+    .content { padding: 32px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="logo">
+      <svg class="logo-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="var(--accent)"/><path d="M8.5 9l3 3-3 3M13.5 15H16" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Claude Code 安装指南</span>
+      <span class="badge">Windows</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="themeToggle" title="切换明暗主题" aria-label="切换明暗主题">
+      <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="layout">
+  <main class="content" id="content">
+    <noscript>请启用 JavaScript 以渲染本教程。</noscript>
+  </main>
+</div>
+
+<footer class="footer">
+  整合来源：<a href="https://codetaste.com/setup/">CodeTaste</a> · <a href="https://cc.obuudo.com/">cc.obuudo.com（火箭叔 Alex）</a> · 生成于 2026-08-28
+</footer>
+
+<script type="text/markdown" id="mdContent">
+# Claude Code 安装整合指南（Windows 11）
+
+> 跟着这篇教程，在你的电脑上把 Claude Code 跑起来。目标只有一个：**先用上**。Windows 和 Mac 都适用，不需要代码基础。
+>
+> Claude Code 是 Anthropic 官方的终端 AI 编程工具，本身免费，但要调用 AI 模型需要消耗模型额度（算力）。本教程会带你下载必备软件、获取 API Key、配置 **CC Switch**，再在 VS Code 里用起来。
+
+---
+
+## 什么是 Claude Code
+
+Claude Code 是 Anthropic 官方的 AI 编程助手，直接在你的电脑上工作。它和普通聊天 AI 不同——不只是回答你，而是真的能：
+
+- **读懂项目代码**：不用手动翻文件，直接问它项目里的问题
+- **改文件、跑命令**：帮你写代码、修 bug、执行终端命令
+- **自动完成任务**：说清目标，它会自己规划步骤并执行
+
+下面按步骤安装，装好后你就能体验了。
+
+**全程只需要走 5 步**，每章结尾都有「✅ 这步完成」帮你核对走到哪了：
+
+1. **装 4 个软件**（约 10 分钟）
+2. **找 Chris 拿 API Key**（1 分钟）
+3. **在 CC Switch 里填上 Key**（2 分钟）
+4. **装 VS Code 插件**（2 分钟）
+5. **开始用**
+
+---
+
+## 一、下载并安装必备软件（约 10 分钟）
+
+这一步先把 4 个工具装好：点每张卡片里的「下载地址」进官网 → 选 Windows 版下载 → 双击安装，一路点「下一步」。**按卡片的顺序装，顺序不要乱**：
+
+<div class="sw-grid">
+<div class="sw-card">
+<span class="sw-step">①</span>
+<div class="sw-head"><span class="sw-icon" style="--c:#339933"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M11.998,24c-0.321,0-0.641-0.084-0.922-0.247l-2.936-1.737c-0.438-0.245-0.224-0.332-0.08-0.383 c0.585-0.203,0.703-0.25,1.328-0.604c0.065-0.037,0.151-0.023,0.218,0.017l2.256,1.339c0.082,0.045,0.197,0.045,0.272,0l8.795-5.076 c0.082-0.047,0.134-0.141,0.134-0.238V6.921c0-0.099-0.053-0.192-0.137-0.242l-8.791-5.072c-0.081-0.047-0.189-0.047-0.271,0 L3.075,6.68C2.99,6.729,2.936,6.825,2.936,6.921v10.15c0,0.097,0.054,0.189,0.139,0.235l2.409,1.392 c1.307,0.654,2.108-0.116,2.108-0.89V7.787c0-0.142,0.114-0.253,0.256-0.253h1.115c0.139,0,0.255,0.112,0.255,0.253v10.021 c0,1.745-0.95,2.745-2.604,2.745c-0.508,0-0.909,0-2.026-0.551L2.28,18.675c-0.57-0.329-0.922-0.945-0.922-1.604V6.921 c0-0.659,0.353-1.275,0.922-1.603l8.795-5.082c0.557-0.315,1.296-0.315,1.848,0l8.794,5.082c0.57,0.329,0.924,0.944,0.924,1.603 v10.15c0,0.659-0.354,1.273-0.924,1.604l-8.794,5.078C12.643,23.916,12.324,24,11.998,24z M19.099,13.993 c0-1.9-1.284-2.406-3.987-2.763c-2.731-0.361-3.009-0.548-3.009-1.187c0-0.528,0.235-1.233,2.258-1.233 c1.807,0,2.473,0.389,2.747,1.607c0.024,0.115,0.129,0.199,0.247,0.199h1.141c0.071,0,0.138-0.031,0.186-0.081 c0.048-0.054,0.074-0.123,0.067-0.196c-0.177-2.098-1.571-3.076-4.388-3.076c-2.508,0-4.004,1.058-4.004,2.833 c0,1.925,1.488,2.457,3.895,2.695c2.88,0.282,3.103,0.703,3.103,1.269c0,0.983-0.789,1.402-2.642,1.402 c-2.327,0-2.839-0.584-3.011-1.742c-0.02-0.124-0.126-0.215-0.253-0.215h-1.137c-0.141,0-0.254,0.112-0.254,0.253 c0,1.482,0.806,3.248,4.655,3.248C17.501,17.007,19.099,15.91,19.099,13.993z"/></svg></span><div class="sw-name"><strong>Node.js</strong><span class="sw-ver">LTS 版本</span></div></div>
+<p class="sw-dl">↓ <a href="https://nodejs.org">https://nodejs.org</a></p>
+<p class="sw-tip">双击 .msi 一路下一步，安装完建议重启电脑。</p>
+</div>
+<div class="sw-card">
+<span class="sw-step">②</span>
+<div class="sw-head"><span class="sw-icon" style="--c:#f05033"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13.09 23.549a1.54 1.54 0 0 1-2.18 0L.451 13.089a1.54 1.54 0 0 1 0-2.179l7.191-7.19 2.733 2.733a1.85 1.85 0 0 0 .964 2.326v6.66a1.849 1.849 0 1 0 1.54 0V8.957l2.508 2.508a1.85 1.85 0 1 0 1.09-1.09l-2.634-2.634a1.85 1.85 0 0 0-2.378-2.377L8.73 2.63 10.91.451a1.54 1.54 0 0 1 2.179 0l10.459 10.46a1.54 1.54 0 0 1 0 2.179z"/></svg></span><div class="sw-name"><strong>Git</strong><span class="sw-ver">64-bit 版本</span></div></div>
+<p class="sw-dl">↓ <a href="https://git-scm.com">https://git-scm.com</a></p>
+<p class="sw-tip">所有选项保持默认，一路下一步。</p>
+</div>
+<div class="sw-card">
+<span class="sw-step">③</span>
+<div class="sw-head"><span class="sw-icon" style="--c:#007acc"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M11.583.54a1.467 1.467 0 0 0-.441 2.032c2.426 3.758 2.999 6.592 2.75 9.075-1.004 4.756-3.187 5.721-5.094 5.721-1.863 0-1.364-3.065.036-3.962.836-.522 1.906-.861 2.728-.861.814 0 1.474-.658 1.474-1.47 0-.812-.66-1.47-1.474-1.47-.96 0-1.901.202-2.78.545.18-.847.246-1.762.014-2.735-.352-1.477-1.367-2.889-3.128-4.257a1.476 1.476 0 0 0-2.069.256c-.5.64-.384 1.564.259 2.063 1.435 1.114 1.908 1.939 2.07 2.618.162.679.032 1.407-.293 2.408-.416 1.349-.9 2.553-1.11 3.708-.105.568-.114 1.187-.14 1.68-1.034-1.006-1.438-2.336-1.438-4.279 0-.811-.66-1.47-1.474-1.47-.814.001-1.473.659-1.473 1.47 0 2.654.776 5.179 2.855 6.863 1.883 1.793 6.67 1.13 6.67 4.01 0 .812 1.19 1.208 2.004 1.208.834 0 1.885-.558 1.885-1.208 0-3.267 3.443-5.253 9.11-5.244A1.472 1.472 0 0 0 24 15.773 1.472 1.472 0 0 0 22.53 14.3c-.388 0-.765.013-1.138.035.634-1.49.915-3.13.857-4.903a1.473 1.473 0 0 0-1.522-1.42 1.472 1.472 0 0 0-1.425 1.517c.076 2.32-.01 4.393-1.74 5.485-.49.31-1.062.58-1.604.58.42-1.145.738-2.353.869-3.655.083-.83.091-1.818-.003-2.585-.148-1.188-.325-2.535.126-3.55.405-.874 1.313-1.24 2.645-1.24.814 0 1.473-.659 1.473-1.47 0-.811-.659-1.47-1.473-1.47-1.98 0-3.481 1.042-4.332 2.3-.445-.95-.987-1.929-1.642-2.943a1.474 1.474 0 0 0-2.037-.44z"/></svg></span><div class="sw-name"><strong>VS Code</strong><span class="sw-ver">最新版</span></div></div>
+<p class="sw-dl">↓ <a href="https://code.visualstudio.com/download">code.visualstudio.com/download</a></p>
+<p class="sw-tip">建议勾选「添加到 PATH」和「添加到右键菜单」。</p>
+</div>
+<div class="sw-card">
+<span class="sw-step">④</span>
+<div class="sw-head"><span class="sw-icon" style="--c:#7c3aed"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7h11"/><path d="M15 3l4 4-4 4"/><path d="M16 17H5"/><path d="M9 13l-4 4 4 4"/></svg></span><div class="sw-name"><strong>CC Switch</strong><span class="sw-ver">对应系统版本</span></div></div>
+<p class="sw-dl">↓ <a href="https://github.com/farion1231/cc-switch/releases/tag/v3.16.3">GitHub Releases（v3.16.3）</a></p>
+<p class="sw-tip">Windows 下载 .msi（Mac 下载 .dmg），双击运行即可。</p>
+</div>
+</div>
+
+安装完成后，打开终端（CMD 或 PowerShell）执行以下命令确认安装成功：
+
+```bash
+node --version    # 验证 Node.js
+git --version     # 验证 Git
+```
+
+> ⚠️ 注意：CC Switch 是模型切换工具，用来接入你获取的 API Key。**只从 GitHub Releases 或官网下载**，官方开源免费，网上有假冒收费网站。
+
+> ✅ **这步完成**：4 个工具已装好，终端里 `node` 和 `git` 都能输出版本号。
+
+---
+
+## 二、获取 API Key（找 Chris）
+
+AI 编程工具需要模型能力支持，也就是「算力」——就像手机没话费打不了电话，没有算力 AI 工具就跑不起来。
+
+配置时只需要一个 **API Key**——它相当于你的「钥匙」，证明你有权限调用模型。**CC Switch 里已内置 DeepSeek 的接口地址，不需要单独配置。直接找 Chris 获取 API Key 即可。**
+
+> 💡 **Token / 额度是什么**：Token 是调用 AI 模型的计量单位，相当于「算力」的消耗量。你的 Key 都有额度限制，用完了需要找 Chris 续充。对话时输入 `/cost` 可以查看本次消耗了多少。
+
+> ✅ **这步完成**：你手里已经有了一把「钥匙」（API Key）。
+
+---
+
+## 三、配置 CC Switch 接入模型（约 2 分钟）
+
+CC Switch 是一个图形化工具，相当于一个「遥控器」——本来要手动改配置文件才能告诉 Claude Code「用哪个模型」，现在点几下按钮、填一个 Key 就搞定。**配置完保持 CC Switch 打开，别关。**
+
+1. 打开 CC Switch，点击右侧**橙色「＋」按钮**，新建一条配置。
+2. 选择 **DeepSeek** 预设——接口地址会自动填好，不用管。
+3. 把 **Chris 给你的 API Key** 粘贴进 **API Key / 密钥** 输入框。
+4. 点「**保存**」或「**确认**」，再点「**启用**」让它生效。
+5. 点左上角**齿轮**进入设置，把推荐选项都打开。
+
+### 设置步骤截图
+
+<div class="gallery">
+<figure><img src="img/cc-switch/screenshot-20260828-112215.png" alt="CC Switch 设置 ①"><figcaption>CC Switch 设置 ①</figcaption></figure>
+<figure><img src="img/cc-switch/screenshot-20260828-112256.png" alt="CC Switch 设置 ②"><figcaption>CC Switch 设置 ②</figcaption></figure>
+<figure><img src="img/cc-switch/screenshot-20260828-112312.png" alt="CC Switch 设置 ③"><figcaption>CC Switch 设置 ③</figcaption></figure>
+<figure><img src="img/cc-switch/screenshot-20260828-112357.png" alt="CC Switch 设置 ④"><figcaption>CC Switch 设置 ④</figcaption></figure>
+</div>
+
+> ✅ **这步完成**：CC Switch 里已经启用 DeepSeek 配置，随时可以连上模型。
+
+---
+
+## 四、VS Code 插件版（约 2 分钟）
+
+**插件版** = Claude Code 住在 VS Code 这个「房子」里。配置好 CC Switch 后，把插件装上就能用了。
+
+1. 打开 VS Code，点左侧「**田字格**」图标（扩展市场）→ 搜索 **Claude Code** → 点「**安装**」。
+2. 装好后，左侧会多出一个**蒲公英图标**，点进去。
+3. 如果出现登录界面，**不用管、不用登录**。
+4. **重启！重启！重启！** 完全退出 VS Code 再打开（遇到登录界面很常见，重启就好）。
+5. 重新打开后，点「**New Session**」新建对话。
+6. 看到**小章鱼对话界面**就成功了。输入 `hi` 能回复 = 已连上模型；再问「今天是几月几号？」确认。
+
+### 安装插件截图
+
+<div class="gallery">
+<figure><img src="img/vscode-plugin/plugin-market.png" alt="打开插件市场"><figcaption>打开插件市场</figcaption></figure>
+<figure><img src="img/vscode-plugin/plugin-search.png" alt="搜索 Claude Code"><figcaption>搜索 Claude Code 插件</figcaption></figure>
+<figure><img src="img/vscode-plugin/plugin-install.png" alt="安装插件"><figcaption>安装 Claude Code 插件</figcaption></figure>
+</div>
+
+### 验证插件截图
+
+<div class="gallery">
+<figure><img src="img/vscode-plugin/plugin-login.png" alt="登录界面"><figcaption>出现登录界面不用管，不用登录</figcaption></figure>
+<figure><img src="img/vscode-plugin/plugin-newsession.png" alt="New Session"><figcaption>重启后点击 New Session</figcaption></figure>
+<figure><img src="img/vscode-plugin/plugin-verify.png" alt="验证对话"><figcaption>输入 hi / 今天是几月几号验证</figcaption></figure>
+</div>
+
+> ✅ **这步完成**：VS Code 里已经能和小章鱼对话了！接下来看第五章怎么用。
+
+---
+
+## 五、开始使用 Claude Code
+
+🎉 恭喜，装好了！现在和 Claude 对话就能干活了。它能帮你做这些：
+
+- **写代码**：说「帮我写一个导出 Excel 的脚本」，它直接生成
+- **修 bug**：把报错信息贴给它，它定位问题并帮你修改
+- **看懂代码**：问「这个项目的登录逻辑是怎么实现的」，它解释给你听
+- **生成测试 / 文档**：让 AI 补测试用例、写注释和文档
+
+下面几个基础操作先了解一下。
+
+### 常用斜杠命令
+
+在对话框输入 `/` 即可弹出命令列表。常用的几个：
+
+| 命令 | 作用 |
+|------|------|
+| `/help` | 查看所有可用命令 |
+| `/model` | 切换模型（对话中随时可换） |
+| `/clear` | 清空当前对话，重新开始 |
+| `/compact` | 对话太长时压缩，保留上下文继续聊 |
+| `/cost` | 查看本次对话消耗的 Token |
+
+### 权限确认弹窗
+
+Claude Code 在改文件或执行命令前，会弹出**授权确认**问你是否允许——这是正常的安全机制。
+
+- 弹出询问时，先看清它要做什么，再选「允许」
+- 新手阶段建议每次都确认；熟悉后可以设置自动允许
+
+### 高效用法
+
+- 先进入项目文件夹再开始对话，Claude 才能读懂整个项目
+- 用**描述意图**代替逐步指挥：说「把这个按钮改成蓝色」而不是「帮我改第 30 行」
+- 一次说清多个文件的需求，它能并行处理
+- 复杂任务先让它出方案、批准后再执行，避免改错
+
+### /init：让 Claude 记住你的项目
+
+每个项目**第一次使用**时，输入 `/init`，Claude 会自动分析项目结构，生成 `CLAUDE.md` 说明文件——之后它会记住这个项目的技术栈和规范，回答更准确。
+
+如果团队共用，把 `CLAUDE.md` 提交到 git，大家都能用同一份。
+
+---
+
+## 六、常见问题与安全
+
+### 网络卡住
+
+安装或使用中卡住很久，基本是网络问题：换质量好的网络、用手机热点，注意开全局代理。
+
+### 报错怎么办
+
+把终端/聊天框里的错误信息**从头到尾完整复制**，粘贴给 Claude 说「帮我解决这个报错」，它会帮你排查修复。
+
+### 安全注意事项
+
+- **API Key 不要外传**，不要发到群里或提交到代码仓库
+- 不要让 Claude 读取敏感文件（如 `.env` 里的密码、密钥）
+- 权限确认别一路全点「允许」，先看清它要执行什么
+
+---
+
+## 参考来源
+
+- **CodeTaste**：https://codetaste.com/setup/
+- **火箭叔 Alex（cc.obuudo.com）**：https://cc.obuudo.com/
+</script>
+
+<script>
+(function () {
+  const mdEl = document.getElementById('mdContent');
+  const contentEl = document.getElementById('content');
+  const raw = mdEl.textContent.trim();
+
+  const render = typeof window.marked !== 'undefined' ? window.marked.parse : null;
+  if (!render) {
+    contentEl.innerHTML = '<div class="fallback"><strong>CDN 加载失败（需联网）</strong><pre>' +
+      raw.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre></div>';
+    return;
+  }
+
+  // marked 配置
+  marked.setOptions({ gfm: true, breaks: false });
+
+  // 渲染正文
+  contentEl.innerHTML = render(raw);
+
+  // 代码高亮 + 复制按钮
+  document.querySelectorAll('pre code').forEach(function (codeEl) {
+    var lang = '';
+    var cls = codeEl.className.match(/language-(\w+)/);
+    if (cls) lang = cls[1];
+    var pre = codeEl.parentElement;
+    if (lang) {
+      var tag = document.createElement('span');
+      tag.className = 'lang-tag';
+      tag.textContent = lang;
+      pre.appendChild(tag);
+    }
+    if (window.hljs) {
+      try { hljs.highlightElement(codeEl); } catch (e) {}
+    }
+    var btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = '复制';
+    btn.onclick = function () {
+      var text = codeEl.innerText;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = '已复制 ✓'; setTimeout(function () { btn.textContent = '复制'; }, 1500);
+        });
+      } else {
+        var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+        ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+        btn.textContent = '已复制 ✓'; setTimeout(function () { btn.textContent = '复制'; }, 1500);
+      }
+    };
+    pre.appendChild(btn);
+  });
+
+  // 明暗主题切换（图标由 CSS 控制显隐）
+  var themeToggle = document.getElementById('themeToggle');
+  var saved = localStorage.getItem('cc-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  themeToggle.addEventListener('click', function () {
+    var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', cur);
+    localStorage.setItem('cc-theme', cur);
+  });
+
+})();
+</script>
+</body>
+</html>
